@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "images": "node scripts/prepare-images.mjs"
+    "images": "node scripts/prepare-images.mjs && node scripts/cutout-couple.mjs && node scripts/cutout-doves.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

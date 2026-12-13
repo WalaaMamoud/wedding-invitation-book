@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { useCountdown } from "@/hooks/useCountdown";
 import { EVENT } from "@/lib/event";
 import Ornament from "@/components/ui/Ornament";
+import ParchmentScroll from "@/components/ui/ParchmentScroll";
 
 const COLS = [116, 200, 285, 369, 453, 538, 622]; // Su..Sa (متقاسة على صورة التقويم 735×985)
 const ROWS = [343, 418, 494, 570, 646];
@@ -21,7 +22,7 @@ const EVENT_DAY = 12;
 
 function Calendar({ active }: { active: boolean }) {
   return (
-    <div className="relative aspect-[735/985] w-[63%] drop-shadow-[0_6px_14px_rgba(80,60,20,0.18)]">
+    <div className="relative aspect-[735/985] w-[64%] drop-shadow-[0_6px_14px_rgba(80,60,20,0.18)] [will-change:transform]">
       <Image
         src="/images/calendar-card.webp"
         alt=""
@@ -76,52 +77,101 @@ function Calendar({ active }: { active: boolean }) {
   );
 }
 
+/** ميدالية دهبي زي وش الساعات القديمة: حلقتين دهب، وعلامات الدقايق حواليها، ونجمة صغيرة فوق */
+function Medallion() {
+  return (
+    <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden>
+      <defs>
+        <linearGradient id="medGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e6cd8f" />
+          <stop offset="0.45" stopColor="#b38f45" />
+          <stop offset="1" stopColor="#7d5f26" />
+        </linearGradient>
+        <radialGradient id="medFace" cx="0.5" cy="0.4" r="0.6">
+          <stop offset="0" stopColor="#fffaf0" />
+          <stop offset="1" stopColor="#f1e3c6" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="47" fill="url(#medFace)" stroke="url(#medGold)" strokeWidth="2.6" />
+      <circle cx="50" cy="50" r="41.5" fill="none" stroke="#b38f45" strokeWidth="0.7" opacity="0.8" />
+      {/* علامات زي الساعة: 60 نقطة، وكل خامسة أطول */}
+      {Array.from({ length: 60 }, (_, i) => {
+        const big = i % 5 === 0;
+        return (
+          <line
+            key={i}
+            x1="50"
+            y1={big ? 6.5 : 7.2}
+            x2="50"
+            y2={big ? 10.5 : 9}
+            stroke="#9a7533"
+            strokeWidth={big ? 1 : 0.45}
+            opacity={big ? 0.9 : 0.55}
+            transform={`rotate(${i * 6} 50 50)`}
+          />
+        );
+      })}
+      <path d="M50 1.5 L52.6 4.5 L50 7.5 L47.4 4.5 Z" fill="url(#medGold)" />
+    </svg>
+  );
+}
+
 function Countdown() {
   const s = useCountdown(EVENT.startISO);
-  const box = "flex min-w-[3.6rem] flex-1 flex-col items-center rounded-xl border border-gold/30 bg-white/70 px-1 py-2";
 
+  if (s === null) return <div className="h-[6.5rem]" aria-busy="true" />;
+  if (s.phase === "today") return <p className="py-4 text-center font-display text-3xl text-[#5a4026]">النهارده الفرح 🎉</p>;
+  if (s.phase === "after") return <p className="py-4 text-center font-display text-2xl text-[#5a4026]">شكراً لمشاركتكم فرحتنا</p>;
+
+  const units = [
+    { v: s.days, l: "يوم" },
+    { v: s.hours, l: "ساعة" },
+    { v: s.minutes, l: "دقيقة" },
+    { v: s.seconds, l: "ثانية" },
+  ];
   return (
-    <div className="relative w-[88%] rounded-2xl border border-gold/50 bg-[#fbf8f2] p-3 shadow-[0_6px_18px_rgba(80,60,20,0.14)]">
-      <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-gold/25" />
-      {s === null ? (
-        <div className="h-[4.6rem]" aria-busy="true" />
-      ) : s.phase === "today" ? (
-        <p className="py-4 text-center font-display text-3xl text-olive-dark">النهارده الفرح 🎉</p>
-      ) : s.phase === "after" ? (
-        <p className="py-4 text-center font-display text-2xl text-olive-dark">شكراً لمشاركتكم فرحتنا</p>
-      ) : (
-        <div className="flex gap-1.5" role="timer" aria-label={`باقي ${s.days} يوم و${s.hours} ساعة و${s.minutes} دقيقة`}>
-          {[
-            { v: s.days, l: "يوم" },
-            { v: s.hours, l: "ساعة" },
-            { v: s.minutes, l: "دقيقة" },
-            { v: s.seconds, l: "ثانية" },
-          ].map(({ v, l }) => (
-            <div key={l} className={box}>
-              <span className="font-serif text-[1.9rem] leading-none font-semibold text-ink [font-variant-numeric:lining-nums_tabular-nums]" dir="ltr">
-                {String(v).padStart(2, "0")}
-              </span>
-              <span className="mt-1 text-sm text-olive-soft">{l}</span>
-            </div>
-          ))}
+    <div
+      className="flex w-full items-start justify-center gap-[3.5%] [contain:layout_paint] [will-change:transform]"
+      role="timer"
+      aria-label={`باقي ${s.days} يوم و${s.hours} ساعة و${s.minutes} دقيقة`}
+    >
+      {units.map(({ v, l }) => (
+        <div key={l} className="flex w-[22%] max-w-[86px] flex-col items-center gap-1">
+          <div className="relative aspect-square w-full rounded-full shadow-[0_3px_6px_rgba(90,64,38,0.3)]">
+            <Medallion />
+            <span
+              dir="ltr"
+              className="absolute inset-0 flex items-center justify-center font-serif text-[clamp(1.35rem,6.4vw,2rem)] font-semibold leading-none text-[#4a3420] [font-variant-numeric:lining-nums_tabular-nums]"
+            >
+              {String(v).padStart(2, "0")}
+            </span>
+          </div>
+          <span className="text-base font-medium text-[#6b4f2e]">{l}</span>
         </div>
-      )}
+      ))}
     </div>
   );
 }
 
 export default function DatePage({ active }: { active: boolean }) {
   return (
-    <div className="paper-bg absolute inset-0 flex flex-col items-center justify-center gap-[2.2%] px-4 pb-[3%]">
-      <h2 className="font-display text-[clamp(1.8rem,8vw,2.4rem)] text-olive-dark">باقي على فرحنا</h2>
-      <Countdown />
-      <Ornament className="my-1" />
-      <Calendar active={active} />
+    <div
+      className="absolute inset-0 flex flex-col items-center justify-center gap-[2%] bg-sand px-1 py-[3%]"
+    >
+      {/* الورقة الملفوفة، وعليها العداد والتقويم */}
+      <ParchmentScroll className="w-full">
+        <h2 className="font-display text-[clamp(1.7rem,7.5vw,2.3rem)] leading-tight text-[#5a4026]">باقي على فرحنا</h2>
+        <div className="mt-[3%] flex w-full justify-center">
+          <Countdown />
+        </div>
+        <Ornament className="my-[3%]" />
+        <Calendar active={active} />
+      </ParchmentScroll>
       <a
         href="/invite.ics"
         download="ahmed-sara-wedding.ics"
         data-no-flip
-        className="mt-1 inline-flex h-12 items-center gap-2 rounded-full bg-olive-dark px-6 text-base font-medium text-cream shadow-md transition active:scale-95"
+        className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-olive-dark px-6 text-base font-medium text-cream shadow-md transition active:scale-95"
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
           <rect x="3" y="5" width="18" height="16" rx="2" />

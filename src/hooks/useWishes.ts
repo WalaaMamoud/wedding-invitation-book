@@ -18,6 +18,7 @@ export function useWishes(enabled: boolean) {
     const { data, error } = await sb
       .from("wishes")
       .select("id,name,message,created_at")
+      .neq("message", "") // تأكيد الحضور من غير تهنئة مايظهرش على الحائط
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) return setState("error");
@@ -35,6 +36,7 @@ export function useWishes(enabled: boolean) {
       .channel("wishes-feed")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "wishes" }, (payload) => {
         const w = payload.new as Wish;
+        if (!w.message?.trim()) return;
         setWishes((prev) => (prev.some((p) => p.id === w.id) ? prev : [w, ...prev]));
       })
       .subscribe();
@@ -43,15 +45,21 @@ export function useWishes(enabled: boolean) {
     };
   }, [enabled, load]);
 
-  const add = useCallback(async (name: string, message: string) => {
+  const add = useCallback(async (name: string, message: string, rsvp?: { attending: boolean; guests: number | null }) => {
     const sb = getSupabase();
     if (!sb) throw new Error("not-configured");
     const { data, error } = await sb
       .from("wishes")
-      .insert({ name: name.trim(), message: message.trim(), device_id: getDeviceId() })
+      .insert({
+        name: name.trim(),
+        message: message.trim(),
+        device_id: getDeviceId(),
+        ...(rsvp && { attending: rsvp.attending, guests: rsvp.attending ? rsvp.guests : null }),
+      })
       .select("id,name,message,created_at")
       .single();
     if (error) throw error;
+    if (!data.message) return;
     setWishes((prev) => (prev.some((p) => p.id === data.id) ? prev : [data, ...prev]));
   }, []);
 

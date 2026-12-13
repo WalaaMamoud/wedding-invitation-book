@@ -1,11 +1,10 @@
-// صورة Open Graph (1200×630) لمعاينة الواتساب: مشهد البجع + الاسمين
+// صورة Open Graph (1200×630) لمعاينة الواتساب: آخر لقطة من فيديو البداية (البجع عاملين قلب) + الاسمين
 import sharp from "sharp";
 import path from "node:path";
 
 const W = 1200, H = 630;
-const bg = await sharp(path.resolve("assets-src/swans.png"))
-  .resize({ width: W }) // 1200×2133
-  .extract({ left: 0, top: 1200, width: W, height: H }) // البحيرة والبجع تحت، والسما فوق للكتابة
+const bg = await sharp(path.resolve("assets-src/hero-last.png"))
+  .resize({ width: W, height: H, fit: "cover", position: "bottom" }) // البجع تحت والسما فوق للكتابة
   .toBuffer();
 
 const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">

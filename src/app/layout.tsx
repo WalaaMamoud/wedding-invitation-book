@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Aref_Ruqaa, Tajawal, Great_Vibes, Cormorant_Garamond } from "next/font/google";
+import { Amiri, Aref_Ruqaa, Tajawal, Great_Vibes, Cormorant_Garamond } from "next/font/google";
 import { EVENT, SITE_URL } from "@/lib/event";
 import "./globals.css";
 
 const ruqaa = Aref_Ruqaa({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-ruqaa" });
+const amiri = Amiri({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-amiri" });
 const tajawal = Tajawal({ subsets: ["arabic"], weight: ["400", "500", "700"], variable: "--font-tajawal" });
 const vibes = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--font-vibes" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-cormorant" });
 
 const title = `دعوة زفاف ${EVENT.groom} & ${EVENT.bride}`;
-const description = `${EVENT.skyPhrase} · ${EVENT.dateArabic}`;
+const description = `${EVENT.tagline} · ${EVENT.dateArabic}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="ar"
       dir="rtl"
-      className={`${ruqaa.variable} ${tajawal.variable} ${vibes.variable} ${cormorant.variable}`}
+      className={`${amiri.variable} ${ruqaa.variable} ${tajawal.variable} ${vibes.variable} ${cormorant.variable}`}
     >
       <body>{children}</body>
     </html>

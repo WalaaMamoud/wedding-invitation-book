@@ -21,7 +21,7 @@ export function GET() {
     `DTEND:${toICS(EVENT.endISO)}`,
     `SUMMARY:${esc(`فرح ${EVENT.groom} & ${EVENT.bride}`)}`,
     `LOCATION:${esc(`${EVENT.venue.name}، ${EVENT.venue.address}`)}`,
-    `DESCRIPTION:${esc(`${EVENT.skyPhrase}\n${SITE_URL}`)}`,
+    `DESCRIPTION:${esc(`${EVENT.tagline}\n${SITE_URL}`)}`,
     "BEGIN:VALARM",
     "TRIGGER:-P1D",
     "ACTION:DISPLAY",

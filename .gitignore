@@ -9,3 +9,9 @@ next-env.d.ts
 
 # VS Code extension runtime (not part of the project)
 .github/modernize/
+
+# Next.js generated agent notes
+AGENTS.md
+
+# original (large) source video, the compressed copy is public/videos/hero.mp4
+assets-src/hero-original.mp4

@@ -1,5 +1,4 @@
 // يجهّز الصور الأصلية من assets-src إلى public/images:
-// - الغلاف: يقص الحواف الرمادية ويعكس الصورة أفقياً (فتح عربي من اليمين)
 // - التقويم: يغطي الشهر والأرقام والقلب القديم بلون الورق
 // - الباقي: ضغط WebP
 import sharp from "sharp";
@@ -7,49 +6,6 @@ import path from "node:path";
 
 const SRC = path.resolve("assets-src");
 const OUT = path.resolve("public/images");
-
-async function trimGrey(file) {
-  const img = sharp(path.join(SRC, file));
-  const { data, info } = await img.clone().raw().removeAlpha().toBuffer({ resolveWithObject: true });
-  const { width: w, height: h } = info;
-  const isGrey = (r, g, b) => Math.abs(r - g) < 8 && Math.abs(g - b) < 8 && r < 160;
-  const rowGrey = (y) => {
-    let n = 0;
-    for (let x = 0; x < w; x += 4) {
-      const i = (y * w + x) * 3;
-      if (isGrey(data[i], data[i + 1], data[i + 2])) n++;
-    }
-    return n / (w / 4) > 0.6;
-  };
-  const colGrey = (x, y0, y1) => {
-    let n = 0;
-    for (let y = y0; y < y1; y += 4) {
-      const i = (y * w + x) * 3;
-      if (isGrey(data[i], data[i + 1], data[i + 2])) n++;
-    }
-    return n / ((y1 - y0) / 4) > 0.6;
-  };
-  let top = 0, bottom = h - 1;
-  while (top < h && rowGrey(top)) top++;
-  while (bottom > top && rowGrey(bottom)) bottom--;
-  let left = 0, right = w - 1;
-  while (left < w && colGrey(left, top, bottom)) left++;
-  while (right > left && colGrey(right, top, bottom)) right--;
-  // هامش أمان صغير يشيل أي بقايا رمادي على الحافة
-  const pad = 6;
-  return { left: left + pad, top: top + pad, width: right - left - pad * 2, height: bottom - top - pad * 2, w, h };
-}
-
-async function cover() {
-  const box = await trimGrey("cover.png");
-  console.log("cover crop", box);
-  await sharp(path.join(SRC, "cover.png"))
-    .extract({ left: box.left, top: box.top, width: box.width, height: box.height })
-    .flop()
-    .resize({ width: 1080, withoutEnlargement: true })
-    .webp({ quality: 82 })
-    .toFile(path.join(OUT, "cover.webp"));
-}
 
 async function calendar() {
   const file = path.join(SRC, "calendar.jpg");
@@ -119,19 +75,33 @@ async function calendar() {
   console.log("calendar bg", bgc);
 }
 
-async function plain(name, out, width = 1080) {
+async function plain(name, out, width = 1080, quality = 80) {
   await sharp(path.join(SRC, name))
     .resize({ width, withoutEnlargement: true })
-    .webp({ quality: 80 })
+    .webp({ quality })
     .toFile(path.join(OUT, out));
 }
 
-await cover();
 await calendar();
-await plain("swans.png", "swans.webp");
-await plain("verse.png", "verse.webp");
-await plain("venue.png", "venue.webp");
-for (const f of ["cover.webp", "calendar-card.webp", "swans.webp", "verse.webp", "venue.webp"]) {
+await plain("invite-couple.png", "invite-couple.webp", 1080, 88);
+// صفحة الختام: الكوبري والبجع بس، من غير الكلام اللي كان مكتوب على الصورة فوق وتحت
+await sharp(path.join(SRC, "closing-src.png"))
+  .extract({ left: 0, top: 1000, width: 780, height: 895 })
+  .webp({ quality: 84 })
+  .toFile(path.join(OUT, "closing-bridge.webp"));
+// رسمة القاعة لصفحة الـ Location (خلفيتها بيضا وبتختفي بـ mix-blend-multiply)
+await plain("venue-building.png", "venue-building.webp", 1200, 84);
+// صور صفحة الألبوم: كلها بنسبة 3:4 علشان الشبكة تبقى متساوية
+for (const i of [1, 2, 3, 4]) {
+  await sharp(path.join(SRC, `gallery-${i}.jpg`))
+    .resize({ width: 720, height: 960, fit: "cover", position: "attention" })
+    .webp({ quality: 82 })
+    .toFile(path.join(OUT, `gallery-${i}.webp`));
+}
+// أول وآخر لقطة من فيديو البداية (بتطلع بـ scripts/make-video.mjs)
+await sharp(path.join(SRC, "hero-first.png")).webp({ quality: 80 }).toFile(path.join(OUT, "hero-first.webp"));
+await sharp(path.join(SRC, "hero-last.png")).webp({ quality: 82 }).toFile(path.join(OUT, "hero-last.webp"));
+for (const f of ["calendar-card.webp", "invite-couple.webp", "venue-building.webp", "closing-bridge.webp", "hero-first.webp", "hero-last.webp", "gallery-1.webp", "gallery-2.webp", "gallery-3.webp", "gallery-4.webp"]) {
   const m = await sharp(path.join(OUT, f)).metadata();
   console.log(f, m.width, "x", m.height);
 }

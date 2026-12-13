@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @theme {
+  /* لونين الخلفيات بس */
+  --color-sand: #d6bc9b;
+  --color-linen: #e7d7b8;
+  /* صفحة تأكيد الحضور */
+  --color-wine: #7a1f2b;
+  --color-blush: #f6e7e0;
   --color-beige: #e9dcc0;
   --color-cream: #f7f1e3;
   --color-paper: #f3ecdd;
@@ -12,6 +18,7 @@
   --color-ink: #3a3326;
 
   --font-display: var(--font-ruqaa), "Amiri", serif;
+  --font-quran: var(--font-amiri), "Amiri", serif;
   --font-body: var(--font-tajawal), system-ui, sans-serif;
   --font-script: var(--font-vibes), cursive;
   --font-serif: var(--font-cormorant), Georgia, serif;
@@ -20,24 +27,20 @@
 html,
 body {
   height: 100%;
-  background: #d9c9a6;
+  background: var(--color-sand);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: 16px;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: none;
 }
 
-body {
-  overflow: hidden;
-  /* طاولة خشب/قماش خفيفة حوالين الكتاب */
-  background:
-    radial-gradient(ellipse at 50% 40%, #efe3c8 0%, #dccaa3 60%, #c9b48a 100%);
-}
 
-:focus-visible {
-  outline: 3px solid var(--color-gold);
-  outline-offset: 3px;
+/* في base layer علشان أي صفحة تقدر تغيّره بكلاسات Tailwind */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 3px;
+  }
 }
 
 /* ورق كريمي بملمس خفيف */
@@ -76,6 +79,10 @@ body {
 @keyframes ripple {
   0% { transform: scale(0.3); opacity: 0.7; }
   100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes nudge-down {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
 }
 @keyframes nudge-left {
   0%, 100% { transform: translateX(0); }
